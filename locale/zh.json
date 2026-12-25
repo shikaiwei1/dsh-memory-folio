@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Memory Folio · 自动记忆",
-    "description": "用 Markdown 保存跨会话记忆，默认按工作区隔离。可选与 ZCode 共用或跨项目共享。后台模型抽取可关闭。"
+    "description": "新会话，旧默契。自动把对话中的偏好、项目约定与经验提炼成可编辑的 Markdown 记忆。支持按工作区、全局，或可配置与其他 Agent 共用记忆库（目前适配 ZCode）。"
   }
 }

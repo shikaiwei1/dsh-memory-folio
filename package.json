@@ -1,7 +1,7 @@
 {
   "name": "dsh-memory-folio",
-  "version": "0.2.0",
-  "description": "Markdown memory for DeepSeek Harness: workspace isolation, optional ZCode sharing and automatic fact extraction.",
+  "version": "0.2.1",
+  "description": "New sessions, without starting over. Automatic Markdown memory for DeepSeek Harness — per-workspace, global, or a configurable shared memory store for other agents (currently ZCode).",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -30,6 +30,8 @@
     "memory",
     "markdown",
     "zcode",
+    "agent-memory",
+    "multi-agent",
     "auto-memory",
     "自动记忆",
     "跨会话记忆",

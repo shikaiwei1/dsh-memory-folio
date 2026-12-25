@@ -1,10 +1,35 @@
 # Memory Folio · 自动记忆
 
-跨会话保存偏好、项目约束和参考资料。记忆是能直接阅读和编辑的 Markdown 文件，默认按工作区分开，不需要数据库。
+### 新会话，旧默契。
 
-File-based memory for DeepSeek Harness. Each workspace gets a Markdown index and individual facts. Optional ZCode directory sharing and global storage. Independent community project, not affiliated with DeepSeek, ZCode or Anthropic.
+让 DeepSeek Harness 记住你的偏好、项目约定和踩过的坑。**可配置与其他 Agent 共用记忆库（目前适配 ZCode）。**
 
-**Privacy / 隐私**：索引会进入主模型上下文。后台抽取默认开启，可能额外计费并更新或删除本地记忆。Automatic extraction sends conversation text, index, filenames and up to five existing facts to the configured model. Disable `autoExtract` to stop background extraction. Local storage does not mean offline processing.
+成功完成一轮对话后，Folio 会在后台尝试提炼值得长期保留的内容，写成可读、可改的 Markdown 事实；下次在同一工作区开新会话，短索引自动载入，细节由模型按需读取。
+
+**一个插件，三种记忆位置，一行配置切换：**
+
+| `storageMode` | 记忆放在哪 | 适用场景 |
+|---|---|---|
+| `dsh`（默认） | DSH 独立的工作区记忆 | 只想在 DSH 里按项目记忆 |
+| `zcode` | ZCode 原生工作区记忆目录 | 当前适配的 Agent：与 ZCode 共用当前工作区记忆库 |
+| `global` | DSH 全局共享记忆 | 在所有项目复用偏好和经验 |
+
+纯 Markdown，无数据库、向量库或额外常驻服务。后台抽取可关闭，也可单独指定抽取模型。
+
+## 为什么是 Memory Folio？
+
+- **可配置的跨 Agent 共用记忆。** 当前适配 ZCode 的原生工作区记忆目录：可选 `storageMode: zcode`，沿用 ZCode 的工作区目录算法与字段格式，让 DSH 和 ZCode 读写同一个工作区的 `MEMORY.md` 与事实文件。截至 2026-12-25，在本轮 1,803 条公开插件索引样本中未发现第二款直接这样共用的插件。
+- **一个插件，三种记忆位置。** 默认按工作区隔离；可改为与其他 Agent 共用记忆库（当前是 ZCode），或切到 `global` 跨工作区共享。切换只换读写位置，不搬动旧库。
+- **记忆就是一页页 Markdown。** 不需要数据库、向量库或额外服务。事实可直接阅读和修改；抽取只更新它读过且之后未被改动的旧事实。
+- **自动抽取交给你定。** 默认在成功轮后后台尝试提炼；可用 `autoExtract: false` 停掉，或使用独立模型。
+
+> 跨 Agent 共用目前仅适配 ZCode，其他 Agent 尚无适配器。ZCode 共用按开源源码对齐；使用前请备份，并避免两端同时写同一库。
+
+## 隐私与成本
+
+**索引会进入主模型上下文。** 后台抽取默认开启，可能额外计费并更新或删除本地记忆。Automatic extraction sends conversation text, index, filenames and up to five existing facts to the configured model. Disable `autoExtract` to stop background extraction. Local storage does not mean offline processing.
+
+自动抽取在成功轮后异步运行，不保证每轮写入；没有实质用户文字、取消、直接写入或无变化时可能跳过。详见下方[其他配置](#其他配置)。这是独立社区项目，与 DeepSeek、ZCode 或 Anthropic 无隶属关系。
 
 ## 快速开始
 
@@ -20,23 +45,23 @@ Install from a local checkout using Plugins → Add plugin, or subscribe to the 
 
 ## 工作原理
 
-主会话加载短索引，模型按需打开正文。成功轮后可提取 user、feedback、project、reference 四类事实。没有向量数据库、独立语义召回或自动模型合并。不要同时启用旧版和本包，以免重复抽取或争写同一目录。
+主会话加载短索引，模型按需打开正文。成功轮后可提取 user、feedback、project、reference 四类事实。索引在会话创建、每个完成轮后及抽取后刷新；不轮询文件。没有向量数据库、独立语义召回或自动模型合并。不要同时启用旧版和本包，以免重复抽取或争写同一目录。
 
 Host-only 插件，无独立设置页面。先选路径，再开新会话。
 
 ## 选择存储位置
 
-编辑本包 [cordis.patch.yml](./cordis.patch.yml) 中的 `storageMode`，一次只选一种。保存后重启 DSH 并新建会话，用系统提示里的记忆目录或 auto-memory 日志核对。配置行优先于环境变量 DSH_MEMORY_MODE。
+编辑本包 [cordis.patch.yml](./cordis.patch.yml) 中的 `storageMode`，一次只选一种。保存后重启 DSH 并新建会话，用系统提示里的记忆目录或 `memory-folio` 日志核对。配置行优先于环境变量 `DSH_MEMORY_MODE`。
 
 |值|路径|范围|
 |---|---|---|
 |`dsh`（默认）|`<DSH_HOME>/auto-memory/projects/<key>/memory/`|保留旧版分项目记忆|
-|`zcode`|`~/.zcode/cli/memories/projects/<key>/memory/`|同工作区与 ZCode 双向读写，忽略 storageDir|
+|`zcode`|`~/.zcode/cli/memories/projects/<key>/memory/`|当前适配的 Agent；同工作区与 ZCode 双向读写，忽略 storageDir|
 |`global`|`<DSH_HOME>/auto-memory/global/memory/`|此 DSH 根目录的所有工作区共享同一库|
 
-切换只改读写目标，不复制、合并或删除旧库。切回原值即可恢复。全局共享模式会把同一索引暴露给不同项目和模型，请勿混放敏感资料。ZCode 模式可直接改原文件，建议先备份，避免两端同时写同一个文件；锁仅在本插件实例内有效。关闭 autoExtract 不等于只读，前台仍可申请写入。
+切换只改读写目标，不复制、合并或删除旧库。切回原值即可恢复。全局共享模式会把同一索引暴露给不同项目和模型，请勿混放敏感资料。ZCode 模式直接修改 ZCode 原有目录，建议先备份，避免两端同时写同一个文件；锁仅在本插件实例内有效。关闭 autoExtract 不等于只读，前台仍可申请写入。
 
-项目键使用绝对路径的 SHA-256 前 16 位与目录名；Windows 散列前转小写。非本地 ZCode 身份可设 workspaceIdentity，仅 zcode 生效；该固定值会让所有使用这套配置的项目指向同一个 project-<hash>，非必要请留空。
+项目键使用绝对路径的 SHA-256 前 16 位与目录名；Windows 散列前转小写。非本地 ZCode 身份可设 `workspaceIdentity`，仅 zcode 生效；该固定值会让所有使用这套配置的项目指向同一个 project-<hash>，非必要请留空。
 
 ## 其他配置
 
@@ -60,10 +85,9 @@ Host-only 插件，无独立设置页面。先选路径，再开新会话。
 
 抽取在成功轮后异步运行，可能产生独立模型费用。会发送本轮用户/助手文字、索引、文件名及最多 5 个相关旧事实全文给抽取模型。发现直接写入、无实质用户文字、取消或无变化可能不保存。查看 memory-folio 日志中的 saved、skipped、failed。前台默认不额外授予目录写权限，后台插件仍直接写入。
 
-
 ## 开发与卸载
 
-本地验证：Node.js 22，运行 `npm test` 和 `npm pack --dry-run`。DSH 版本约束见 `engines.dsh`。本地副本的配置变动请自行备份，升级可能替换包内配置。停用或卸载不会自动擦除磁盘记忆；共用 ZCode 时请勿直接删除共享目录。
+本地验证：Node.js 22，运行 `npm test` 和 `npm pack --dry-run`。DSH 版本约束见 `engines.dsh`。本地副本的配置变动请自行备份，升级可能替换包内配置。停用或卸载不会自动擦除磁盘记忆；与 ZCode 或其它 Agent 共用时请勿直接删除共享目录。
 
 ## 参考与许可
 

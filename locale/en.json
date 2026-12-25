@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Memory Folio",
-    "description": "Markdown memory for DeepSeek Harness: workspace isolation, optional ZCode sharing and automatic fact extraction."
+    "description": "New sessions, without starting over. Automatic Markdown memory for DeepSeek Harness — per-workspace, global, or a configurable shared memory store for other agents (currently ZCode)."
   }
 }

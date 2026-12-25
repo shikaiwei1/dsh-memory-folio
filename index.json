@@ -58,6 +58,16 @@
           "source": {
             "type": "npm"
           }
+        },
+        {
+          "version": "0.3.0",
+          "publishTimestamp": 1798193467,
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          },
+          "source": {
+            "type": "npm"
+          }
         }
       ]
     }

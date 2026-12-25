@@ -3,7 +3,25 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { apply } from '../index.js'
+import { apply, Config } from '../index.js'
+
+test('live edits pin the old session and change only new agent roots', async t => {
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'folio-settings-'))
+  t.after(() => fs.rm(tmp, { recursive: true, force: true }))
+  const h = makeHarness()
+  const config = Config({ storageDir: tmp, storageMode: 'dsh', maxIndexLines: 25 })
+  assert.equal(config.maxIndexLines, 25)
+  assert.throws(() => Config({ storageMode: 'unknown' }))
+  apply(h.ctx, config)
+  const create = h.handlers.get('agent/created')[0]
+  await create({ agent: h.agent })
+  assert.equal(h.roots.length, 0)
+  Object.assign(config, Config({ storageMode: 'global', grantWritableRoot: true }))
+  await create({ agent: { ...h.agent, session: { ...h.session, id: 'second' } } })
+  assert.deepEqual(h.roots, [path.join(tmp, 'global', 'memory')])
+  assert.match(h.sections[0].text, /projects/)
+  assert.match(h.sections[1].text, /ALL workspaces/)
+})
 
 function makeHarness() {
   const handlers = new Map()

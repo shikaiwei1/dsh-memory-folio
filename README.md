@@ -6,7 +6,7 @@
 
 成功完成一轮对话后，Folio 会在后台尝试提炼值得长期保留的内容，写成可读、可改的 Markdown 事实；下次在同一工作区开新会话，短索引自动载入，细节由模型按需读取。
 
-**一个插件，三种记忆位置，一行配置切换：**
+**一个插件，三种记忆位置，详情页直接切换：**
 
 | `storageMode` | 记忆放在哪 | 适用场景 |
 |---|---|---|
@@ -33,7 +33,7 @@
 
 ## 快速开始
 
-1. 下载仓库，使用 DSH「插件 → 添加插件」选择包含 `package.json` 的目录。也可启用「自定义插件索引」，在「发现」中添加下方索引源并搜索 `Memory Folio`。
+1. 在 DSH「插件 → 添加插件」输入 `dsh-memory-folio` 安装并启用。若使用源码目录，请先在该目录运行 `npm ci --ignore-scripts`。也可启用「自定义插件索引」，在「发现」中添加下方索引源并搜索 `Memory Folio`。
 2. 新建会话，说「记住：我的周报先写结论，再列行动项」。按需确认写入。
 3. 在同一工作区另开会话，询问「我的周报怎样组织？」并核对目录中的 `MEMORY.md`。抽取是异步的，不保证每轮都会写入。
 
@@ -47,11 +47,11 @@ Install from a local checkout using Plugins → Add plugin, or subscribe to the 
 
 主会话加载短索引，模型按需打开正文。成功轮后可提取 user、feedback、project、reference 四类事实。索引在会话创建、每个完成轮后及抽取后刷新；不轮询文件。没有向量数据库、独立语义召回或自动模型合并。不要同时启用旧版和本包，以免重复抽取或争写同一目录。
 
-Host-only 插件，无独立设置页面。先选路径，再开新会话。
+启用后进入 **插件 → 已安装 → Memory Folio → 记忆设置**。可选择记忆位置、调整自动抽取和索引整理、指定抽取模型与供应商，或管理前台写权限。点击 **保存设置** 才会写入 DSH 配置，不需要编辑插件文件。离开页面会丢弃未保存的修改。
 
 ## 选择存储位置
 
-编辑本包 [cordis.patch.yml](./cordis.patch.yml) 中的 `storageMode`，一次只选一种。保存后重启 DSH 并新建会话，用系统提示里的记忆目录或 `memory-folio` 日志核对。配置行优先于环境变量 `DSH_MEMORY_MODE`。
+保存后请新建会话核对记忆目录。已有助手保留原目录和写权限，避免把旧对话写到新库。自动抽取、模型和整理设置用于后续任务，不中断已经开始的请求。升级前若手改过包内配置，请先备份并在升级后核对。
 
 |值|路径|范围|
 |---|---|---|
@@ -65,7 +65,7 @@ Host-only 插件，无独立设置页面。先选路径，再开新会话。
 
 ## 其他配置
 
-在同一 config 下填写。`memoryModel` 可指定抽取模型，`memoryProvider` 随之覆盖供应商，不填跟随主会话。`autoDream: true` 开启保守索引维护：5 个不同的已完成会话、24 小时间隔、10 分钟扫描节流；只去重完全相同指针、补齐标准孤立事实，不让模型删除旧事实。默认关闭。
+详情页的 `memoryModel` 可指定抽取模型，`memoryProvider` 随之覆盖供应商，不填跟随主会话。`autoDream: true` 开启保守索引维护：5 个不同的已完成会话、24 小时间隔、10 分钟扫描节流；只去重完全相同指针、补齐标准孤立事实，不让模型删除旧事实。默认关闭。其余高级字段仍由 DSH 的插件行配置管理。
 
 `agentScopes: { reviewer: local }` 仅匹配子会话 agentPreset，支持 user/project/local；用户级在 DSH 存储根或 ZCode cli 下的 agent-memory，项目级和本机级在工作区 .dsh 或 .zcode 下的 agent-memory、agent-memory-local。子代理不参与主库抽取。请自行确保 local 不被提交。
 
@@ -87,7 +87,7 @@ Host-only 插件，无独立设置页面。先选路径，再开新会话。
 
 ## 开发与卸载
 
-本地验证：Node.js 22，运行 `npm test` 和 `npm pack --dry-run`。DSH 版本约束见 `engines.dsh`。本地副本的配置变动请自行备份，升级可能替换包内配置。停用或卸载不会自动擦除磁盘记忆；与 ZCode 或其它 Agent 共用时请勿直接删除共享目录。
+本地验证：Node.js 22，运行 `npm ci --ignore-scripts`、`npm test` 和 `npm pack --dry-run`。DSH 版本约束见 `engines.dsh`。停用或卸载不会自动擦除磁盘记忆；与 ZCode 或其它 Agent 共用时请勿直接删除共享目录。
 
 ## 参考与许可
 

@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "title": {
+    "zh": "Memory Folio 插件源",
+    "en": "Memory Folio plugins"
+  },
+  "plugins": [
+    {
+      "name": "dsh-memory-folio",
+      "title": {
+        "zh": "Memory Folio · 自动记忆",
+        "en": "Memory Folio"
+      },
+      "description": {
+        "zh": "用 Markdown 保存跨会话记忆，默认按工作区隔离。可选与 ZCode 共用或跨项目共享。后台模型抽取可关闭。",
+        "en": "Markdown memory for DeepSeek Harness: workspace isolation, optional ZCode sharing and automatic fact extraction."
+      },
+      "author": "shikaiwei1",
+      "homepage": "https://github.com/shikaiwei1/dsh-memory-folio",
+      "repository": {
+        "url": "https://github.com/shikaiwei1/dsh-memory-folio"
+      },
+      "icon": "./icon.svg",
+      "metadata": {
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "deepseek-harness",
+          "memory",
+          "markdown",
+          "zcode",
+          "auto-memory",
+          "自动记忆",
+          "跨会话记忆",
+          "长期记忆"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1798187550,
+          "engines": {
+            "dsh": "^0.3.0-rc.4"
+          },
+          "source": {
+            "type": "git",
+            "url": "https://github.com/shikaiwei1/dsh-memory-folio",
+            "commit": "80ce0fe6bd347036523ae5acc6b32191705d7bd9"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+- insert:
+    - id: memory-folio
+      name: dsh-memory-folio
+      config:
+        # dsh = DSH 按项目；zcode = 与 ZCode 共用当前项目；global = 所有项目共用
+        storageMode: dsh
+        autoExtract: true
+        grantWritableRoot: false
+        autoDream: false

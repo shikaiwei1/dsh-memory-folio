@@ -1,0 +1,56 @@
+{
+  "name": "dsh-memory-folio",
+  "version": "0.2.0",
+  "description": "Markdown memory for DeepSeek Harness: workspace isolation, optional ZCode sharing and automatic fact extraction.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/*.js",
+    "cordis.patch.yml",
+    "locale/en.json",
+    "locale/zh.json",
+    "README.md",
+    "LICENSE",
+    "icon.svg"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "memory",
+    "markdown",
+    "zcode",
+    "auto-memory",
+    "自动记忆",
+    "跨会话记忆",
+    "长期记忆"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "author": "shikaiwei1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shikaiwei1/dsh-memory-folio.git"
+  },
+  "homepage": "https://github.com/shikaiwei1/dsh-memory-folio#readme",
+  "bugs": {
+    "url": "https://github.com/shikaiwei1/dsh-memory-folio/issues"
+  }
+}
